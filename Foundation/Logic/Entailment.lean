@@ -333,12 +333,18 @@ end
 variable (S T)
 
 class Axiomatized [AdjunctiveSet F S] where
+  -- -- 1. Unfolding `⊢*`:
+  -- prfAxm {𝓢 : S} {φ : F} : φ ∈ AdjunctiveSet.set 𝓢 → 𝓢 ⊢ φ
+  -- -- 2. Simplifying `φ ∈ AdjunctiveSet.set 𝓢` to `φ ∈ 𝓢`:
+  -- prfAxm {𝓢 : S} {φ : F} : φ ∈ 𝓢 → 𝓢 ⊢ φ
   prfAxm {𝓢 : S} : 𝓢 ⊢* AdjunctiveSet.set 𝓢
   weakening {𝓢 𝓣 : S} (h : 𝓢 ⊆ 𝓣 := by simp) {φ : F} : 𝓢 ⊢ φ → 𝓣 ⊢ φ
 
 alias wk := Axiomatized.weakening
 
 class StrongCut [AdjunctiveSet F T] where
+  -- cut {𝓢 : S} {𝓣 : T} {φ : F} : (∀ {ψ : F}, ψ ∈ 𝓣 → 𝓢 ⊢ ψ) → 𝓣 ⊢ φ → 𝓢 ⊢ φ
+  -- In plain English: "If 𝓢 can prove every axiom in 𝓣, and 𝓣 can prove φ, then 𝓢 can prove φ too."
   cut {𝓢 : S} {𝓣 : T} {φ} : 𝓢 ⊢* AdjunctiveSet.set 𝓣 → 𝓣 ⊢ φ → 𝓢 ⊢ φ
 
 variable {S T}

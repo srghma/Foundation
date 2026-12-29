@@ -21,7 +21,9 @@ Also provides 𝓜 characterization of compactness.
 
 namespace FFL
 
-/-- `Semantics M F` denotes semantics of formulae `F for models `M` -/
+/-- `Semantics M F` denotes semantics of formulae `F` for models `M`
+world `M` make formula `F` true.
+-/
 class Semantics (M : Type*) (F : outParam Type*) where
   Models : M → F → Prop
 
@@ -42,7 +44,7 @@ section
 
 variable [LogicalConnective F] [LogicalNeutral F] (M)
 
-/-- Tarski's truth definition for `⊤`. -/
+/-- Tarski's truth definition for `⊤`. in every world 𝓜 the ⊤ is true -/
 protected class Top where
   models_verum (𝓜 : M) : 𝓜 ⊧ (⊤ : F)
 

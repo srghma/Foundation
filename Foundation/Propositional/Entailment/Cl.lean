@@ -298,6 +298,10 @@ variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [DecidableEq F] 
 
 open FiniteContext
 
+omit [DecidableEq F] in
+lemma of_NN_Pierce {φ : F} [HasAxiomPeirce 𝓢] (b : 𝓢 ⊢ ∼∼φ) : 𝓢 ⊢ φ :=
+  peirce (ψ := ⊥) ⨀ C_trans (K_right neg_equiv) (C_of_N b)
+
 instance [HasAxiomLEM 𝓢] : HasAxiomDNE 𝓢 where
   dne := deduct' <| of_C_of_C_of_A C_id (deduct <| of_O <| CO_of_N by_axm₁ ⨀ by_axm₀) (of lem)
 

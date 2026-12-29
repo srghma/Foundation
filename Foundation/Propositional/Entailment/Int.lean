@@ -17,6 +17,8 @@ namespace FFL.Entailment
 variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [Entailment S F]
 variable {𝓢 : S} {φ ψ χ : F}
 
+-- EFQ makes Minimal into Intuitionistic
+-- (bc Minimal logic has ⊤, ⊥, ⋏, ⋎, 🡒, ∼, but treats ⊥ as just an ordinary atom with no special power.)
 class HasAxiomEFQ (𝓢 : S) where
   efq {φ : F} : 𝓢 ⊢ Axioms.EFQ φ
 export HasAxiomEFQ (efq)
