@@ -22,8 +22,8 @@ namespace FirstOrder
 universe u
 
 structure Language where
-  Func : Nat → Type u
-  Rel  : Nat → Type u
+  Func : Nat → Type u   -- Function symbols (actions / operations), live in Term (e.g. combining things with func)
+  Rel  : Nat → Type u   -- Relation symbols (comparisons / properties), live in Formula
 
 namespace Language
 
@@ -33,8 +33,8 @@ class Relational (L : Language) where
 instance {L : Language} [L.Relational] {k : Nat} : IsEmpty (L.Func k) := Relational.func_empty k
 
 class IsConstant (L : Language) where
-  func_empty : ∀ k, IsEmpty (L.Func (k + 1))
-  rel_empty  : ∀ k, IsEmpty (L.Rel k)
+  func_empty : ∀ k, IsEmpty (L.Func (k + 1))  -- No functions with 1 or more inputs!
+  rel_empty  : ∀ k, IsEmpty (L.Rel k)         -- No relations!
 
 class ConstantInhabited (L : Language) extends Inhabited (L.Func 0)
 
@@ -97,7 +97,7 @@ namespace ORing
 
 inductive Func : ℕ → Type
   | zero : Func 0
-  | one : Func 0
+  | one : Func 0 -- x2<2 is just `mul x x < add 1 1`
   | add : Func 2
   | mul : Func 2
 
@@ -138,7 +138,7 @@ instance (k) : DecidableEq (oRing.Rel k) := fun a b => by
   rcases a <;> rcases b <;>
   simp only [reduceCtorEq] <;> try {exact instDecidableTrue} <;> {exact instDecidableFalse}
 
-instance (k) : Encodable (oRing.Func k) where
+instance (k) : Encodable (oRing.Func k) where -- Gödel numbering
   encode := fun x =>
     match x with
     | Func.zero => 0
@@ -154,7 +154,7 @@ instance (k) : Encodable (oRing.Func k) where
     | _, _ => none
   encodek := fun x => by rcases x <;> simp
 
-instance Func1IsEmpty : IsEmpty (oRing.Func 1) := ⟨by rintro ⟨⟩⟩
+instance Func1IsEmpty : IsEmpty (oRing.Func 1) := ⟨by rintro ⟨⟩⟩ -- negation `−x` is not a primitive symbol; in this language, it is defined via `0−x`
 
 lemma FuncGe3IsEmpty : ∀ k ≥ 3, IsEmpty (oRing.Func k)
   | 0       => by simp
@@ -235,7 +235,7 @@ variable (C : Type*)
 
 def constant : Language := ⟨Constant.Func C, fun _ => PEmpty⟩
 
---instance : Coe (Type*) Language := ⟨constant⟩
+-- instance : Coe (Type*) Language := ⟨constant⟩
 
 instance : Coe C ((constant C).Func 0) := ⟨Constant.Func.const⟩
 
@@ -258,6 +258,16 @@ instance : _root_.Add Language := ⟨add⟩
 
 variable {ι : Type*}
 
+/-
+sigma makes disjoint union
+
+| Union Type | Intuitive Analogy | How it handles duplicates | Result for {1, **2**} and {**2**, 3} | Total Size |
+| :--- | :--- | :--- | :--- | :---: |
+| **Regular Union**<br>(A ∪ B) | **Dumping into a single box**<br>If two items have the same name, set theory ignores the duplicate. | **Auto-merges** anything that shares the exact same name. | { 1, **2**, 3 } | **3** |
+| **Disjoint Union**<br>(A ⊔ B or Σ) | **Keeping in separate bins**<br>Every item gets an origin tag (`A` or `B`) so they never touch. | **Keeps duplicates separate** with name tags. | { (A, 1), (A, **2**), (B, **2**), (B, 3) } | **4**<br>*(always \|A\| + \|B\|)* |
+| **Amalgamated Union**<br>(A ∪_C B or Pushout) | **Sewing along a seam C**<br>Start with the disjoint union, then explicitly **glue** only the items in C. | **Glues ONLY the designated seam C**; everything else stays separate. | If C = {**2**}, it glues (A, **2**) to (B, **2**): <br> { 1_A, **2**_glued, 3_B } | **3** |
+
+-/
 def sigma (L : ι → Language) : Language := ⟨fun k => Σ i, (L i).Func k, fun k => Σ i, (L i).Rel k⟩
 
 protected class Eq (L : Language) where
@@ -295,7 +305,7 @@ class Star (L : Language) where
 
 attribute [match_pattern] Zero.zero One.one Add.add Mul.mul Exp.exp Eq.eq LT.lt Mem.mem Star.star
 
-class ORing (L : Language) extends L.Eq, L.LT, L.Zero, L.One, L.Add, L.Mul
+class ORing (L : Language) extends L.Eq, L.LT, L.Zero, L.One, L.Add, L.Mul -- ordered ring
 
 instance : ORing oRing where
   eq := .eq

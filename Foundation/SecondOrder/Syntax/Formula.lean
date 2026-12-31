@@ -14,18 +14,25 @@ namespace FFL.SecondOrder
 open FirstOrder
 
 inductive Semiformula (L : Language) (Ξ ξ : Type*) : ℕ → ℕ → Type _ where
+  -- First-order atomic relations (and their negations, for NNF)
   |    rel : {arity : ℕ} → L.Rel arity → (Fin arity → Semiterm L ξ n) → Semiformula L Ξ ξ N n
   |   nrel : {arity : ℕ} → L.Rel arity → (Fin arity → Semiterm L ξ n) → Semiformula L Ξ ξ N n
+  -- Second-order atomic membership: bound set variables (t ∈ Xᵢ, t ∉ Xᵢ)
   |   bvar : Fin N → Semiterm L ξ n → Semiformula L Ξ ξ N n
   |  nbvar : Fin N → Semiterm L ξ n → Semiformula L Ξ ξ N n
+  -- Second-order atomic membership: free set variables (t ∈ S, t ∉ S)
   |   fvar : Ξ → Semiterm L ξ n → Semiformula L Ξ ξ N n
   |  nfvar : Ξ → Semiterm L ξ n → Semiformula L Ξ ξ N n
+  -- Truth constants (⊤, ⊥)
   |  verum : Semiformula L Ξ ξ N n
   | falsum : Semiformula L Ξ ξ N n
+  -- Propositional connectives (∧, ∨)
   |    and : Semiformula L Ξ ξ N n → Semiformula L Ξ ξ N n → Semiformula L Ξ ξ N n
   |     or : Semiformula L Ξ ξ N n → Semiformula L Ξ ξ N n → Semiformula L Ξ ξ N n
+  -- First-order quantifiers (∀¹, ∃¹ — shift FO bound-var count `n`)
   |   all₁ : Semiformula L Ξ ξ N (n + 1) → Semiformula L Ξ ξ N n
   |   exs₁ : Semiformula L Ξ ξ N (n + 1) → Semiformula L Ξ ξ N n
+  -- Second-order quantifiers (∀², ∃² — shift SO bound-var count `N`)
   |   all₂ : Semiformula L Ξ ξ (N + 1) n → Semiformula L Ξ ξ N n
   |   exs₂ : Semiformula L Ξ ξ (N + 1) n → Semiformula L Ξ ξ N n
 

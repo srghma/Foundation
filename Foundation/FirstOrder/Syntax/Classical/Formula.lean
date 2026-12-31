@@ -26,14 +26,38 @@ A semiformula of language `L`. Free variables are of type `ξ`, and bound variab
 as de Bruijn indices, of a type `Fin n` separate from free variables.
 -/
 inductive Semiformula (L : Language) (ξ : Type*) : ℕ → Type _ where
+  -- Truth constants (⊤, ⊥)
   |  verum {n : ℕ} : Semiformula L ξ n
   | falsum {n : ℕ} : Semiformula L ξ n
+  -- First-order atomic relations (and their negations, for NNF)
   |    rel {n arity : ℕ} : L.Rel arity → (Fin arity → Semiterm L ξ n) → Semiformula L ξ n
   |   nrel {n arity : ℕ} : L.Rel arity → (Fin arity → Semiterm L ξ n) → Semiformula L ξ n
+  -- Propositional connectives (∧, ∨)
   |    and {n : ℕ} : Semiformula L ξ n → Semiformula L ξ n → Semiformula L ξ n
   |     or {n : ℕ} : Semiformula L ξ n → Semiformula L ξ n → Semiformula L ξ n
+  -- First-order quantifiers (∀, ∃ — shift bound-var count `n`)
   |    all {n : ℕ} : Semiformula L ξ (n + 1) → Semiformula L ξ n
   |    exs {n : ℕ} : Semiformula L ξ (n + 1) → Semiformula L ξ n
+
+/-
+example
+
+inductive OrderRel : Nat → Type where
+  | le : OrderRel 2   -- The symbol "≤" (needs 2 inputs)
+  | lt : OrderRel 2   -- The symbol "<" (needs 2 inputs)
+  -- For any other arity (0, 1, 3, 4...), there are NO constructors,
+  -- so OrderRel 3 is an empty type!
+
+def orderLang : Language where
+  Func := fun _ => Empty    -- No function symbols
+  Rel  := OrderRel          -- Our relations from Step 1!
+
+  -- Example: building the formula "x ≤ y"
+def x_le_y (x y : Semiterm orderLang ξ n) : Semiformula orderLang ξ n :=
+  Semiformula.rel
+    OrderRel.le   -- 👈 This is the element of type `orderLang.Rel 2`!
+    ![x, y]       -- 👈 The two arguments (Fin 2 → Semiterm)
+-/
 
 abbrev Formula (L : Language) (ξ : Type*) := Semiformula L ξ 0
 
